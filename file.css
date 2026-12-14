@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Čarobni božič 🎄</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  overflow: hidden;
+  font-family: Georgia, serif;
+  background: radial-gradient(circle at center, #183d50, #061522 75%);
+  color: white;
+  min-height: 100vh;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px;
+  pointer-events: none;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  color: #ffe6a3;
+  text-shadow: 0 0 20px #ffc857;
+  animation: glow 2s infinite alternate;
+  margin-bottom: 15px;
+}
+
+.subtitle {
+  font-size: clamp(1rem, 3vw, 1.5rem);
+  color: #e2f5ff;
+  letter-spacing: 2px;
+  margin-bottom: 30px;
+}
+
+button {
+  pointer-events: auto;
+  padding: 15px 30px;
+  border: 1px solid #ffe6a3;
+  border-radius: 30px;
+  background: #d49a35;
+  color: #142a36;
+  font-size: 17px;
+  cursor: pointer;
+  transition: .3s;
+}
+
+button:hover {
+  background: #ffe6a3;
+  transform: scale(1.08);
+}
+
+#message {
+  display: none;
+  margin-top: 25px;
+  max-width: 500px;
+  line-height: 1.8;
+  font-size: 1.2rem;
+  color: #ffe6a3;
+  animation: appear 1s ease;
+}
+
+.footer {
+  position: absolute;
+  bottom: 20px;
+  font-size: 13px;
+  color: #b8d5e5;
+  letter-spacing: 2px;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 10px #ffc857; }
+  to { text-shadow: 0 0 35px #ffcf65, 0 0 60px #ffc857; }
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div id="scene"></div>
+
+<div class="content">
+  <h1>🎄 Vesel božič! 🎄</h1>
+  <p class="subtitle">Naj bo december poln čarobnosti.</p>
+
+  <button onclick="showMessage()">
+    ✨ Odpri praznično voščilo ✨
+  </button>
+
+  <div id="message">
+    Naj božični prazniki prinesejo toplino,
+    srečo, ljubezen in veliko lepih trenutkov.
+    Naj bo novo leto polno novih priložnosti,
+    zdravja in nasmehov! ❤️
+    <br><br>
+    🎁 Srečno in čarobno novo leto! 🎆
+  </div>
+
+  <div class="footer">
+    ✦ ČAROBNI PRAZNIKI ✦
+  </div>
+</div>
+
+<script>
+function showMessage() {
+  const msg = document.getElementById("message");
+  msg.style.display = msg.style.display === "block"
+    ? "none" : "block";
+}
+</script>
+
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x071827, 0.035);
+
+const camera = new THREE.PerspectiveCamera(
+  60, window.innerWidth / window.innerHeight, 0.1, 100
+);
+camera.position.set(0, 1.5, 9);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  alpha: true
+});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+document.getElementById("scene").appendChild(renderer.domElement);
+
+// Luči
+scene.add(new THREE.AmbientLight(0xffffff, 1.8));
+
+const light = new THREE.PointLight(0xffcc77, 80);
+light.position.set(0, 4, 5);
+scene.add(light);
+
+// Božično drevo
+const tree = new THREE.Group();
+scene.add(tree);
+
+const green = 0x087d58;
+
+for (let i = 0; i < 4; i++) {
+  const geometry = new THREE.ConeGeometry(
+    1.7 - i * 0.28, 2.3, 32
+  );
+  const material = new THREE.MeshStandardMaterial({
+    color: green,
+    roughness: 0.8
+  });
+
+  const layer = new THREE.Mesh(geometry, material);
+  layer.position.y = i * 0.95 - 0.4;
+  tree.add(layer);
+}
+
+// Deblo
+const trunk = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.25, 0.35, 1.1, 16),
+  new THREE.MeshStandardMaterial({ color: 0x754321 })
+);
+trunk.position.y = -2.3;
+tree.add(trunk);
+
+// Okrasne bunkice
+const colors = [0xffd166, 0xff4d6d, 0x56cfe1, 0xffffff];
+
+for (let i = 0; i < 45; i++) {
+  const y = Math.random() * 3.6 - 1.1;
+  const radius = (1.7 - (y + 1.1) * 0.32) *
+                 Math.sqrt(Math.random());
+  const angle = Math.random() * Math.PI * 2;
+
+  const ball = new THREE.Mesh(
+    new THREE.SphereGeometry(0.075, 12, 12),
+    new THREE.MeshStandardMaterial({
+      color: colors[i % colors.length],
+      emissive: colors[i % colors.length],
+      emissiveIntensity: 0.5
+    })
+  );
+
+  ball.position.set(
+    Math.cos(angle) * radius,
+    y,
+    Math.sin(angle) * radius
+  );
+  tree.add(ball);
+}
+
+// Zvezda na vrhu
+const star = new THREE.Mesh(
+  new THREE.OctahedronGeometry(0.35),
+  new THREE.MeshStandardMaterial({
+    color: 0xffd166,
+    emissive: 0xffaa00,
+    emissiveIntensity: 2
+  })
+);
+star.position.y = 3.4;
+tree.add(star);
+
+// Snežinke
+const snowCount = 1400;
+const positions = new Float32Array(snowCount * 3);
+
+for (let i = 0; i < snowCount; i++) {
+  positions[i * 3] = (Math.random() - 0.5) * 25;
+  positions[i * 3 + 1] = Math.random() * 18 - 8;
+  positions[i * 3 + 2] = (Math.random() - 0.5) * 20;
+}
+
+const snowGeometry = new THREE.BufferGeometry();
+snowGeometry.setAttribute(
+  'position',
+  new THREE.BufferAttribute(positions, 3)
+);
+
+const snow = new THREE.Points(
+  snowGeometry,
+  new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 0.055,
+    transparent: true,
+    opacity: 0.85
+  })
+);
+scene.add(snow);
+
+// Animacija
+function animate() {
+  requestAnimationFrame(animate);
+
+  tree.rotation.y += 0.003;
+  star.rotation.y += 0.015;
+
+  const p = snow.geometry.attributes.position.array;
+
+  for (let i = 0; i < snowCount; i++) {
+    p[i * 3 + 1] -= 0.025;
+
+    if (p[i * 3 + 1] < -9) {
+      p[i * 3 + 1] = 9;
+    }
+  }
+
+  snow.geometry.attributes.position.needsUpdate = true;
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+
+</body>
+</html>
